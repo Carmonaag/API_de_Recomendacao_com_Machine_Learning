@@ -25,3 +25,15 @@ class RecommendationResponse(BaseModel):
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     cache_hit: bool = False
     model_version: Optional[str] = None
+
+
+class BatchRecommendationRequest(BaseModel):
+    user_ids: List[str] = Field(..., min_length=1, max_length=50)
+    n_items: int = Field(default=5, ge=1, le=50)
+    strategy: str = Field(default="hybrid")
+    filters: Optional[RecommendationFilters] = None
+
+
+class BatchRecommendationResponse(BaseModel):
+    results: Dict[str, RecommendationResponse]
+    total_users: int
