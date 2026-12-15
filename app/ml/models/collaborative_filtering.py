@@ -2,22 +2,38 @@
 
 import numpy as np
 
+from app.data.sample_data import get_sample_interactions
 
-class CollaborativeFiltering:
+
+class CollaborativeFilteringModel:
     def __init__(self, n_factors=20, learning_rate=0.01, regularization=0.01, epochs=50):
         self.n_factors = n_factors
         self.learning_rate = learning_rate
         self.regularization = regularization
         self.epochs = epochs
         self.is_trained = False
+        self.train_data = None
         self.user_index = {}
         self.item_index = {}
+        self.items = []
         self.seen = {}
         self.item_mean = {}
+        self.global_mean = 0.0
+
+    def load_model(self, path=None):
+        """No trained artifact ships with the repo; train() builds one."""
+        return False
+
+    def train(self):
+        data = get_sample_interactions()
+        if isinstance(data, dict):
+            data = data["interactions"]
+        return self.fit(data)
 
     def fit(self, interactions):
-        users = sorted(interactions["user_id"].unique())
-        items = sorted(interactions["item_id"].unique())
+        self.train_data = interactions
+        users = sorted(interactions["user_id"].unique(), key=str)
+        items = sorted(interactions["item_id"].unique(), key=str)
         self.user_index = {u: i for i, u in enumerate(users)}
         self.item_index = {it: i for i, it in enumerate(items)}
         self.items = items
@@ -42,9 +58,12 @@ class CollaborativeFiltering:
         self.is_trained = True
         return self
 
-    def predict(self, user_id, n_recommendations=5):
+    def predict(self, user_id, n_items=5):
         if not self.is_trained:
-            return []
+            if self.train_data is not None:
+                self.fit(self.train_data)
+            else:
+                self.train()
         seen = self.seen.get(user_id, set())
         scored = []
         for item in self.items:
@@ -54,11 +73,14 @@ class CollaborativeFiltering:
                 u = self.user_index[user_id]
                 i = self.item_index[item]
                 score = self.global_mean + float(self.user_factors[u] @ self.item_factors[i])
-            else:  # cold start: popularity by mean rating
+            else:
                 score = self.item_mean.get(item, self.global_mean)
             scored.append((item, max(0.0, min(5.0, score))))
         scored.sort(key=lambda pair: (-pair[1], str(pair[0])))
         return [
             {"item_id": item, "score": round(score / 5.0, 4)}
-            for item, score in scored[:n_recommendations]
+            for item, score in scored[:n_items]
         ]
+
+
+CollaborativeFiltering = CollaborativeFilteringModel
