@@ -1,14 +1,16 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
 
-# Project root directory
+# Package (`app/`) and project root directories
 BASE_DIR = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = BASE_DIR.parent
 
 class Settings(BaseSettings):
     # API
     API_HOST: str = "0.0.0.0"
     API_PORT: int = 8000
     DEBUG: bool = False
+    CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:8000"]
 
     # Database
     DATABASE_URL: str = "postgresql://user:password@localhost:5432/recommendations"
@@ -18,6 +20,7 @@ class Settings(BaseSettings):
     CACHE_TTL: int = 3600  # 1 hora
 
     # ML
+    MODELS_DIR: str = str(PROJECT_ROOT / "models")
     CF_MODEL_PATH: str = str(BASE_DIR / "models/cf_model.joblib")
     CB_MODEL_PATH: str = str(BASE_DIR / "models/cb_model.joblib")
     MODEL_VERSION: str = "v1"

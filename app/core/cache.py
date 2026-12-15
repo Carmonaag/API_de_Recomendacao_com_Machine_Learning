@@ -10,6 +10,15 @@ redis_pool = redis.ConnectionPool.from_url(settings.REDIS_URL, decode_responses=
 async def get_redis_connection():
     return redis.Redis(connection_pool=redis_pool)
 
+async def ping_cache() -> bool:
+    """Verifica conectividade real com o Redis sem lançar exceção."""
+    try:
+        redis_conn = await get_redis_connection()
+        return bool(await redis_conn.ping())
+    except Exception as e:
+        logger.debug(f"Redis indisponível no health check: {e}")
+        return False
+
 async def get_from_cache(key: str) -> dict | None:
     """
     Busca um valor do cache Redis.

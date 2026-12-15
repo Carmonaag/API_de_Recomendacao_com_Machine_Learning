@@ -36,8 +36,8 @@ API RESTful de sistema de recomendação usando Machine Learning com FastAPI e S
 
 ```bash
 # Clone o repositório
-git clone https://github.com/Carmonaag/recommendation-ml-api.git
-cd recommendation-ml-api
+git clone https://github.com/Carmonaag/API_de_Recomendacao_com_Machine_Learning.git
+cd API_de_Recomendacao_com_Machine_Learning
 
 # Suba os containers
 docker-compose up -d
